@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#010307">
 <title>Tu cielo</title>
 <meta name="robots" content="noindex,nofollow">
@@ -13,7 +13,9 @@
 <link rel="apple-touch-icon" href="icono.png"><link rel="icon" href="icono.png">
 <style>
 :root{--noche:#010307;--papel:#e6edf5;--suave:#9fb2c8;--tuya:#ffb27d;--serif:"Iowan Old Style",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:pan-x pan-y}
+#cielo *{touch-action:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--noche);color:var(--papel);font:16px/1.5 var(--sans)}
 body{display:flex;flex-direction:column;background:transparent}
@@ -221,7 +223,7 @@ function proyectar(){
   const p=(x,y,z)=>{z*=L;const q=(f-z)/f,X=(x-W/2)*q,Y=(y-H/2)*q,a=X*cy+z*sy,b=z*cy-X*sy,d=Y*cx-b*sx,e=Y*sx+b*cx,k=f/Math.max(f*.25,f-e);return[W/2+cam.x+a*k*cam.z,H/2+cam.y+d*k*cam.z,k*q*Math.sqrt(cam.z)]};
   nodos.forEach(n=>{const[a,b,k]=p(n.x,n.y,n.z);n.g.setAttribute("transform",`translate(${a.toFixed(2)} ${b.toFixed(2)}) scale(${k.toFixed(3)})`)});
   trazos.forEach(t=>t.e.setAttribute("points",t.p.map(q=>{const[a,b]=p(...q);return a.toFixed(1)+","+b.toFixed(1)}).join(" ")));
-  $("fondo").style.transform=`translate(${(sy*9).toFixed(2)}%,${(sx*9).toFixed(2)}%) scale(${(1+(cam.z-1)*.1).toFixed(3)})`;
+  $("fondo").style.transform=`translate(${(sy*9).toFixed(2)}%,${(sx*9).toFixed(2)}%)`;
   const torcido=Math.abs(giro.y)+Math.abs(giro.x)>.06||cam.z>1.05;$("centrar").hidden=enAnio||!torcido;if(torcido)$("pista").hidden=true}
 function girar(dy,dx){giro.y=(giro.y+dy)%(Math.PI*2);giro.x=Math.max(-1,Math.min(1,giro.x+dx));proyectar()}
 function parar(){cancelAnimationFrame(cuadro);cuadro=0}
@@ -314,11 +316,11 @@ function pintar(){
   const ay=deIso(h);ay.setDate(ay.getDate()-1);const p=datos.dias[iso(ay)],nueva=abiertas().find(e=>!datos.vistas.includes(e.id));
   const enCurso=clave(A,M,1).slice(0,7)===h.slice(0,7);
   $("nota").textContent=!enAnio&&revelada(A,M)?CONST[M].t:!enAnio&&!enCurso?"Este mes no tiene estrellas todavía.":(nueva?"Hay una estrella distinta en "+MESES[deIso(nueva.dia).getMonth()]+".\n":"")+(
-    datos.dias[h]?"El día está cerrado. Lo demás puede esperar.":
+    enAnio?"Tocá un mes para ver sus estrellas.":datos.dias[h]?"El día está cerrado. Lo demás puede esperar.":
     p&&p.soltar?"Ayer dejaste acá: "+p.soltar:NOMBRE?"Hola, "+NOMBRE+". ¿Cerramos el día?":"¿Cerramos el día?");
   if(!DEMO&&esCumple())$("nota").textContent=(nueva?"Hay una estrella distinta para vos.\n":"")+"Feliz cumple, "+NOMBRE+". Pedí un deseo.";
   vigilarFugaces();
-  $("cerrar").textContent=datos.dias[h]?"Ver el día de hoy":"Cerrar el día";
+  $("cerrar").textContent=datos.dias[h]?"Ver el día de hoy":"Cerrar el día";$("cerrar").hidden=enAnio;
   pintarFondo();enAnio?pintarAnio():pintarMes()}
 function escribir(k){editando=k;const d=datos.dias[k]||{bueno:"",soltar:""};
   $("eTit").textContent=k===hoy()?"Cerrar el día":"Un día que quedó atrás";$("eFecha").textContent=largo(k);
@@ -369,6 +371,11 @@ $("archivo").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!
     s.classList.remove("girando");if(movio&&!par&&e.type==="pointerup"&&e.timeStamp-ut<80&&Math.hypot(vel.y,vel.x)>0)inercia();par=null};
   s.addEventListener("pointerup",fin);s.addEventListener("pointercancel",fin);
   s.addEventListener("wheel",e=>{e.preventDefault();parar();acercar(Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.004),...lugar(e))},{passive:false});
+  // La página nunca se agranda: el pellizco solo acerca la constelación
+  document.addEventListener("touchmove",e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+  addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+  let esc=1;["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();
+    if(t==="gesturestart")esc=e.scale||1;else if(t==="gesturechange"&&!dedos.size&&s.contains(e.target)){parar();acercar(e.scale/esc,...lugar(e));esc=e.scale}},{passive:false}));
   s.addEventListener("click",e=>{if(movio){e.stopPropagation();e.preventDefault();movio=false}},true);
   s.addEventListener("keydown",e=>{const d={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(d){e.preventDefault();parar();girar(...d)}});
   $("centrar").onclick=alFrente;
