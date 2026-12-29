@@ -75,6 +75,18 @@ textarea{width:100%;display:block;resize:vertical;min-height:72px;background:#0c
 #leer.mia h2{color:var(--tuya)}
 #lCuerpo{overflow:auto;flex:0 1 auto;min-height:0;padding:0 0 14px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
 #leer .fila{flex:none;padding:10px 0 max(22px,env(safe-area-inset-bottom))}
+#escribir{background:none;border-radius:0;padding:0 22px max(14px,env(safe-area-inset-bottom));max-height:72dvh}
+#escribir::backdrop{background:linear-gradient(transparent 26%,#010307d9 41%,#010307 50%)}
+#escribir .fecha{margin-bottom:20px}
+#escribir label{margin:0;color:var(--tuya);font-size:15px}
+#escribir textarea{background:none;border:0;border-bottom:1px solid #35475c;border-radius:0;padding:6px 0 10px;margin:0 0 20px;min-height:46px;max-height:132px;resize:none;outline:none;font-size:19px;caret-color:#e3c591;transition:border-color .4s}
+#escribir textarea:focus{border-color:#e3c591}
+#escribir .pie:empty{display:none}
+#escribir .fila{flex-direction:column;gap:2px;margin-top:6px}
+#escribir .fila .principal{width:100%;min-height:52px}
+#escribir .fila button:not(.principal){color:#dbe5f0;font-size:15px}
+.escribiendo .aro{display:none}
+.brasa{opacity:var(--p,0);transform:scale(calc(.45 + .55*var(--p,0)));transform-box:fill-box;transform-origin:center;transition:opacity .7s,transform .7s;pointer-events:none}
 dialog img{width:100%;border-radius:10px;margin-bottom:14px}
 .fila{display:flex;gap:8px;justify-content:flex-end;align-items:center}
 .fila .principal{width:auto;padding:8px 22px;min-height:46px}
@@ -98,11 +110,11 @@ dialog img{width:100%;border-radius:10px;margin-bottom:14px}
 </footer>
 <canvas id="fugaz" aria-hidden="true"></canvas>
 <dialog id="escribir" aria-labelledby="eTit"><form method="dialog">
-  <h2 id="eTit"></h2><p class="fecha" id="eFecha"></p>
-  <label for="bueno">Algo bueno de este día</label><textarea id="bueno" maxlength="400"></textarea>
-  <label for="soltar">Algo para soltar hasta mañana</label><textarea id="soltar" maxlength="400"></textarea>
+  <h2 id="eTit" tabindex="-1" style="outline:none"></h2><p class="fecha" id="eFecha"></p>
+  <label for="bueno">Algo bueno de este día</label><textarea id="bueno" rows="1" maxlength="400"></textarea>
+  <label for="soltar">Algo para soltar hasta mañana</label><textarea id="soltar" rows="1" maxlength="400"></textarea>
   <p class="pie" id="error" role="alert"></p>
-  <div class="fila"><button type="button" data-cerrar>Cancelar</button><button type="button" class="principal" id="guardar">Encender estrella</button></div>
+  <div class="fila"><button type="button" class="principal" id="guardar">Encender estrella</button><button type="button" data-cerrar>Cancelar</button></div>
 </form></dialog>
 <dialog id="leer" aria-labelledby="lTit">
   <h2 id="lTit" tabindex="-1" style="outline:none"></h2><p class="fecha" id="lFecha"></p><div id="lCuerpo"></div>
@@ -248,7 +260,7 @@ function enfocar(nombre){const n=nodos.find(n=>n.g.getAttribute("aria-label").st
 function estrella(svg,x,y,r,color,cls,nombre,accion,toque,z=0){
   const g=el("g",{class:"est "+cls,role:"button",tabindex:0,"aria-label":nombre},svg);
   el("circle",{class:"toque",cx:0,cy:0,r:toque},g);
-  if(cls.includes("hoy"))el("circle",{class:"aro",cx:0,cy:0,r:9,fill:"none",stroke:color,"stroke-width":1.5},g);
+  if(cls.includes("hoy"))el("circle",{class:"aro",cx:0,cy:0,r:9,fill:"none",stroke:color,"stroke-width":.9,"stroke-opacity":.7},g);
   const l=el("g",{class:"luz"},g),t=el("g",r>1.5?{class:"tit",style:"--t:"+(2.2+(x*7+y*3)%3.6).toFixed(2)+"s"}:{},l);
   if(r>1.5)el("circle",{cx:0,cy:0,r:r*3.6,fill:"url(#b"+color.slice(1)+")"},t);
   if(r>=2.7){const R=r*5.2,w=r*.13;el("path",{d:`M0 ${-R}L${w} ${-w}L${R} 0L${w} ${w}L0 ${R}L${-w} ${w}L${-R} 0L${-w} ${-w}Z`,fill:"url(#d"+color.slice(1)+")",transform:"rotate(24)"},t)}
@@ -333,7 +345,18 @@ function pintar(){
 function escribir(k){editando=k;const d=datos.dias[k]||{bueno:"",soltar:""};
   $("eTit").textContent=k===hoy()?"Cerrar el día":"Un día que quedó atrás";$("eFecha").textContent=largo(k);
   $("bueno").value=d.bueno;$("soltar").value=d.soltar;$("error").textContent="";
-  $("guardar").textContent=datos.dias[k]?"Guardar cambios":"Encender estrella";$("escribir").showModal()}
+  $("guardar").textContent=datos.dias[k]?"Guardar cambios":"Encender estrella";
+  const f=deIso(k);if(enAnio||f.getFullYear()!==A||f.getMonth()!==M){A=f.getFullYear();M=f.getMonth();enAnio=false;pintar()}
+  $("escribir").showModal();$("eTit").focus({preventScroll:true});$("escribir").scrollTop=0;
+  const n=nodos.find(n=>n.g.getAttribute("aria-label").startsWith(largo(k)+","));brasa=null;
+  if(n&&!datos.dias[k]){brasa=el("g",{class:"brasa"},n.g);n.g.classList.add("escribiendo");const R=32,w=.75;el("circle",{r:24,fill:"url(#b"+BLANCA.slice(1)+")"},brasa);el("path",{d:`M0 ${-R}L${w} ${-w}L${R} 0L${w} ${w}L0 ${R}L${-w} ${w}L${-R} 0L${-w} ${-w}Z`,fill:"url(#d"+BLANCA.slice(1)+")",transform:"rotate(24)"},brasa);el("circle",{r:2.6,fill:"#fff"},brasa)}
+  avivar();enfocar(largo(k)+",")}
+// Mientras escribe, la estrella del día se va encendiendo
+let brasa=null,vuelta=0;
+function avivar(){const n=$("bueno").value.trim().length+$("soltar").value.trim().length;if(brasa)brasa.style.setProperty("--p",n?Math.min(1,.25+n/45).toFixed(2):0);
+  ["bueno","soltar"].forEach(i=>{const t=$(i);t.style.height="auto";t.style.height=t.scrollHeight+1+"px"})}
+["bueno","soltar"].forEach(i=>$(i).addEventListener("input",avivar));
+function volverDeLeer(espera=0){clearTimeout(vuelta);vuelta=setTimeout(()=>{if(!antesDeLeer||document.querySelector("dialog[open]"))return;const a=antesDeLeer;antesDeLeer=null;irA(a.giro,a.cam,800)},espera)}
 function parrafo(t,c){const p=document.createElement("p");p.className=c;p.textContent=t;$("lCuerpo").append(p)}
 function abrirLectura(){const d=$("leer");d.showModal();$("lTit").focus({preventScroll:true});$("lCuerpo").scrollTop=0}
 function leerDia(k){const d=datos.dias[k];$("leer").classList.remove("mia");$("lTit").textContent=largo(k);$("lFecha").textContent="";$("lCuerpo").replaceChildren();
@@ -351,7 +374,7 @@ $("guardar").onclick=()=>{const b=$("bueno").value.trim(),s=$("soltar").value.tr
   if(!b&&!s){$("error").textContent="Escribí aunque sea una palabra en alguno de los dos.";return}
   const antes=datos.dias[editando];datos.dias[editando]={bueno:b,soltar:s};
   if(!persistir()){if(antes)datos.dias[editando]=antes;else delete datos.dias[editando];$("error").textContent="No se pudo guardar en este dispositivo. Probá fuera del modo privado.";return}
-  if(!antes)recien=editando;const d=deIso(editando);A=d.getFullYear();M=d.getMonth();enAnio=false;$("escribir").close();pintar()};
+  if(!antes)recien=editando;const d=deIso(editando);A=d.getFullYear();M=d.getMonth();enAnio=false;$("escribir").close(antes?"":"encendida");pintar()};
 document.querySelectorAll("[data-cerrar]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 $("cerrar").onclick=()=>datos.dias[hoy()]?leerDia(hoy()):escribir(hoy());
 function mover(n){if(enAnio)A+=n;else{const d=new Date(A,M+n,1);A=d.getFullYear();M=d.getMonth()}pintar()}
@@ -387,7 +410,7 @@ $("archivo").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!
   s.addEventListener("click",e=>{if(movio){e.stopPropagation();e.preventDefault();movio=false}},true);
   s.addEventListener("keydown",e=>{const d={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(d){e.preventDefault();parar();girar(...d)}});
   $("centrar").onclick=alFrente;
-  $("leer").addEventListener("close",()=>{if(antesDeLeer){const a=antesDeLeer;antesDeLeer=null;irA(a.giro,a.cam,800)}})}
+  $("leer").addEventListener("close",()=>volverDeLeer());$("escribir").addEventListener("close",()=>{if(brasa){brasa.parentNode.classList.remove("escribiendo");brasa.remove();brasa=null}volverDeLeer($("escribir").returnValue==="encendida"?1300:0);$("escribir").returnValue=""})}
 addEventListener("resize",pintar);
 let dia=hoy();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&hoy()!==dia){dia=hoy();const d=deIso(dia);A=d.getFullYear();M=d.getMonth();pintar()}else if(!document.hidden)alDarLas12()});
 // Si la app queda abierta, a la medianoche se entera sola
