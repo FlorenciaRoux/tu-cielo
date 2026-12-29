@@ -87,6 +87,8 @@ textarea{width:100%;display:block;resize:vertical;min-height:72px;background:#0c
 #escribir .fila{flex-direction:column;gap:2px;margin-top:6px}
 #escribir .fila .principal{width:100%;min-height:52px}
 #escribir .fila button:not(.principal){color:#dbe5f0;font-size:15px}
+.anillo{transition:transform 1.2s ease-out}
+.leyendo .anillo{transform:scale(2.6)}
 .escribiendo .aro{display:none}
 .brasa{opacity:var(--p,0);transform:scale(calc(.45 + .55*var(--p,0)));transform-box:fill-box;transform-origin:center;transition:opacity .7s,transform .7s;pointer-events:none}
 dialog img{width:100%;border-radius:10px;margin-bottom:14px}
@@ -162,7 +164,11 @@ const MIS_ESTRELLAS = [
   { fecha: "2027-09-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29. Ñoquis en casa. En nuestra casa." },
   { fecha: "2027-10-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29. Ñoquis. Te elijo un poquito más que el mes pasado." },
   { fecha: "2027-11-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29 y es lunes. Ñoquis. Hasta los lunes te elijo." },
-  { fecha: "2027-12-31", titulo: "Un año entero", texto: "Mirá para atrás un segundo. Cada estrella de este cielo es un día en el que paraste y encontraste algo bueno, o soltaste algo que pesaba.\n\nLas naranjas las puse yo hace un año, sin saber cómo iba a ser este. Lo único que sabía era que lo quería pasar con vos.\n\nUn día te dije que el amor lo construimos. Este cielo también: un poquito cada noche.\n\nPor otro año siendo un equipo. Te elijo otra vez." }
+  { fecha: "2027-12-31", titulo: "Un año entero", texto: "Mirá para atrás un segundo. Cada estrella de este cielo es un día en el que paraste y encontraste algo bueno, o soltaste algo que pesaba.\n\nLas naranjas las puse yo hace un año, sin saber cómo iba a ser este. Lo único que sabía era que lo quería pasar con vos.\n\nUn día te dije que el amor lo construimos. Este cielo también: un poquito cada noche.\n\nPor otro año siendo un equipo. Te elijo otra vez." },
+  // Cosas reales del cielo. Van al final: el orden de la lista identifica cuáles ya leyó.
+  { fecha: "2027-02-06", eclipse: true, titulo: "Hoy hay eclipse", texto: "Hoy hasta el sol se toma un descanso.\n\nA eso de las 12:30 la luna le va a tapar más del 80%. Dejá lo que estés haciendo y salí a mirarlo conmigo.\n\nCon los lentes de eclipse, eh." },
+  { fecha: "2027-07-15", titulo: "La luz de cuando nos conocimos", texto: "Alfa Centauri es la estrella más cercana que podés ver de noche. Su luz tarda más de cuatro años en llegar.\n\nLa que salió la noche que nos conocimos todavía está viajando. Llega más o menos en octubre de 2028.\n\nLa esperamos juntos." },
+  { fecha: "2027-11-16", titulo: "Una estrella de tu edad", texto: "Hay una estrella que se llama Gamma Leporis y está a 29 años luz.\n\nLa luz que nos llega hoy salió más o menos cuando naciste. Viajó toda tu vida para llegar hasta acá.\n\nYo tardé un poco menos en encontrarte." },
 ];
 /* =========================================== */
 const $=id=>document.getElementById(id), CLAVE=DEMO?"cielo-demo-2":"cielo-v1";
@@ -290,6 +296,10 @@ function pintarFondo(){
   const n=W*H/300;
   for(let i=0;i<n*(1+v);i++){const p=i<n?[r()*W,r()*H]:banda((r()-.5)*D*1.2,gauss()*an2*.8),b=Math.pow(r(),5);punto(...p,.28+b*.75,.12+r()*.3+b*.45)}
   x.globalAlpha=1}
+// El eclipse del 6 de febrero de 2027: un anillo de luz en lugar de una estrella
+function eclipsar(g){const l=g.querySelector(".luz"),n=l.cloneNode(false);l.replaceWith(n);g.classList.add("eclipse");const e=el("g",{class:"anillo"},n);
+  el("circle",{r:27,fill:"url(#bffb27d)"},e);el("circle",{r:21,fill:"url(#bffd3ad)"},e);el("circle",{r:9,fill:"#010205",stroke:"#ffe3c8","stroke-width":.9},e);
+  const R=15,w=.55;el("path",{d:`M0 ${-R}L${w} ${-w}L${R} 0L${w} ${w}L0 ${R}L${-w} ${w}L${-R} 0L${-w} ${-w}Z`,fill:"url(#dffd3ad)",transform:"translate(6.4 -6.4) rotate(24)"},e);el("circle",{cx:6.4,cy:-6.4,r:1.3,fill:"#fff"},e)}
 function pintarMes(){
   const s=$("cielo");s.replaceChildren();nodos=[];trazos=[];if(mesVisto!==A+"-"+M){parar();giro={y:0,x:0};cam={z:1,x:0,y:0};antesDeLeer=null;mesVisto=A+"-"+M}const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   s.setAttribute("viewBox",`0 0 ${W} ${H}`);
@@ -308,7 +318,7 @@ function pintarMes(){
     for(let i=0;i<90;i++){const c=[24+q()*(W-48),24+q()*(H-48)],d=Math.min(...usados.map(u=>Math.hypot(u[0]-c[0],u[1]-c[1])));
       if(Math.min(d,60)>dm){dm=Math.min(d,60);mejor=c}}
     usados.push(mejor);
-    estrella(s,...mejor,e.chica?3.2:5,"#ffb27d",datos.vistas.includes(e.id)?"":"sinver","Mensaje: "+e.titulo,()=>leerMia(e),22,(q()-.5)*.5)});
+    estrella(s,...mejor,e.chica?3.2:5,"#ffb27d",datos.vistas.includes(e.id)?"":"sinver","Mensaje: "+e.titulo,()=>leerMia(e),22,(q()-.5)*.5);if(e.eclipse)eclipsar(nodos[nodos.length-1].g)});
   recien=null;$("pista").hidden=localStorage.getItem("cielo-giro")==="1"||pts.filter((p,i)=>si(i)).length<3;proyectar()}
 function pintarAnio(){
   const c=$("anio");c.replaceChildren();const mias=abiertas();
@@ -371,7 +381,7 @@ function leerMia(e){$("leer").classList.add("mia");$("lTit").textContent=e.titul
   parrafo(e.texto,"texto");if(e.firma||FIRMA)parrafo(e.firma||FIRMA,"pie");$("editar").hidden=true;
   if(e.fecha&&e.fecha.endsWith(CUMPLE))$("leer").addEventListener("close",()=>{for(let i=0;i<9;i++)lanzar(250+i*330+Math.random()*250)},{once:true});
   if(!datos.vistas.includes(e.id)){datos.vistas.push(e.id);persistir()}
-  abrirLectura();pintar();enfocar("Mensaje: "+e.titulo)}
+  abrirLectura();pintar();enfocar("Mensaje: "+e.titulo);if(e.eclipse){const g=document.querySelector(".eclipse");if(g){g.getBoundingClientRect();g.classList.add("leyendo");$("leer").addEventListener("close",()=>g.classList.remove("leyendo"),{once:true})}}}
 $("guardar").onclick=()=>{const b=$("bueno").value.trim(),s=$("soltar").value.trim();
   if(!b&&!s){$("error").textContent="Escribí aunque sea una palabra en alguno de los dos.";return}
   const antes=datos.dias[editando];datos.dias[editando]={bueno:b,soltar:s};
