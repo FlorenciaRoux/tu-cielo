@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04070d">
+<title>Tu cielo</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tu cielo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icono.png"><link rel="icon" href="icono.png">
+<style>
+:root{--noche:#0a1524;--papel:#e6edf5;--suave:#9fb2c8;--tuya:#ffb27d;--serif:"Iowan Old Style",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--noche);color:var(--papel);font:16px/1.5 var(--sans)}
+body{display:flex;flex-direction:column;background:transparent}
+#fondo{position:fixed;left:-12%;top:-12%;width:124%;height:124%;z-index:-1;will-change:transform}
+#fugaz{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#cielo{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#cielo.girando{cursor:grabbing}
+#pista,#centrar{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);margin:0;font-size:14px;white-space:nowrap}
+#pista{color:var(--suave);pointer-events:none;bottom:12px}
+#centrar{color:#dbe5f0;background:#0c1829b8;border:1px solid #3b5675}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;min-height:44px;padding:8px 14px;border-radius:10px}
+:focus-visible{outline:2px solid var(--tuya);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) 10px 0}
+header h1{font:400 23px/1.2 var(--serif);margin:0;text-align:center}
+header p{margin:0;font-size:14px;color:var(--suave);text-align:center}
+.flecha{font-size:26px;line-height:1;min-width:44px}
+.flecha:disabled{opacity:.2;cursor:default}
+main{flex:1;min-height:0;position:relative}
+#cielo{position:absolute;inset:0;width:100%;height:100%;display:block}
+.linea{stroke-linejoin:round;stroke-linecap:round;stroke:#a9c4e2;stroke-opacity:.24;stroke-width:1;fill:none}
+.est{cursor:pointer;outline:none}
+.est:focus-visible .toque{stroke:var(--tuya);stroke-width:2}
+.toque{fill:transparent}
+.nueva .luz{animation:nacer 1.4s ease-out}
+.est .luz,.hoy .aro{transform-box:fill-box;transform-origin:center}
+.hoy .aro{animation:latir 3s ease-in-out infinite}
+.sinver .luz{animation:latir 2s ease-in-out infinite}
+.tit{animation:titilar var(--t) ease-in-out infinite alternate}
+@keyframes titilar{0%,60%{opacity:1}80%{opacity:.62}100%{opacity:.9}}
+@keyframes nacer{0%{transform:scale(0)}45%{transform:scale(3.2)}100%{transform:scale(1)}}
+@keyframes latir{50%{transform:scale(1.5);opacity:.55}}
+#anio{position:absolute;inset:0;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:center;max-width:680px;margin:auto}
+#anio button{padding:4px;color:var(--suave);font-size:14px}
+#anio svg{width:100%;aspect-ratio:1;display:block}
+footer{padding:0 18px max(16px,env(safe-area-inset-bottom));width:100%;max-width:520px;margin:auto;text-align:center}
+#nota{margin:0 0 12px;font:17px/1.45 var(--serif);min-height:25px;overflow-wrap:anywhere;max-height:100px;overflow:auto;white-space:pre-line}
+.principal{width:100%;background:var(--papel);color:#0f2035;font-weight:600;min-height:52px}
+.sec{display:flex;justify-content:center;gap:6px;margin-top:4px}
+.sec button{color:#dbe5f0;font-size:14px;padding:8px;white-space:nowrap}
+dialog{border:0;padding:24px 22px max(22px,env(safe-area-inset-bottom));width:100%;max-width:520px;margin:auto auto 0;background:#14283f;color:var(--papel);border-radius:18px 18px 0 0;max-height:86dvh;overflow:auto}
+@media(min-width:600px){dialog{margin:auto;border-radius:18px}}
+dialog::backdrop{background:#050c16a8}
+dialog h2{font:400 24px/1.25 var(--serif);margin:0 0 4px}
+dialog .fecha{margin:0 0 16px;color:var(--suave);font-size:14px}
+label{display:block;margin:0 0 6px}
+textarea{width:100%;display:block;resize:vertical;min-height:72px;background:#0c1b2d;border:1px solid #3b5675;border-radius:10px;padding:11px;margin-bottom:16px;font:17px/1.45 var(--serif)}
+.texto{font:19px/1.5 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px}
+.pie{color:var(--suave);font-size:15px;margin:0 0 4px}
+.mia{border-top:4px solid var(--tuya)}
+dialog img{width:100%;border-radius:10px;margin-bottom:14px}
+.fila{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.fila .principal{width:auto;padding:8px 22px;min-height:46px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fondo" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="brillos"></defs></svg>
+<header>
+  <button class="flecha" id="ant" aria-label="Mes anterior">‹</button>
+  <div><h1 id="titulo"></h1><p id="cuenta"></p></div>
+  <button class="flecha" id="sig" aria-label="Mes siguiente">›</button>
+</header>
+<main><svg id="cielo" role="group" aria-label="Cielo del mes"></svg><div id="anio" hidden></div><p id="pista" hidden>Arrastrá el cielo para girarlo</p><button id="centrar" hidden>Volver al frente</button></main>
+<footer>
+  <p id="nota"></p>
+  <button class="principal" id="cerrar"></button>
+  <div class="sec"><button id="verAnio">Ver el año</button><button id="copia">Guardar copia</button><button id="traer">Recuperar copia</button></div>
+  <input type="file" id="archivo" accept=".json,application/json" hidden>
+</footer>
+<canvas id="fugaz" aria-hidden="true"></canvas>
+<dialog id="escribir" aria-labelledby="eTit"><form method="dialog">
+  <h2 id="eTit"></h2><p class="fecha" id="eFecha"></p>
+  <label for="bueno">Algo bueno de este día</label><textarea id="bueno" maxlength="400"></textarea>
+  <label for="soltar">Algo para soltar hasta mañana</label><textarea id="soltar" maxlength="400"></textarea>
+  <p class="pie" id="error" role="alert"></p>
+  <div class="fila"><button type="button" data-cerrar>Cancelar</button><button type="button" class="principal" id="guardar">Encender estrella</button></div>
+</form></dialog>
+<dialog id="leer" aria-labelledby="lTit">
+  <h2 id="lTit" tabindex="-1" style="outline:none"></h2><p class="fecha" id="lFecha"></p><div id="lCuerpo"></div>
+  <div class="fila"><button id="editar">Editar</button><button class="principal" data-cerrar>Volver al cielo</button></div>
+</dialog>
+<dialog id="instalar" aria-labelledby="iTit">
+  <h2 id="iTit">Primero, guardalo en tu iPhone</h2>
+  <p class="texto">En Safari, tocá Compartir, después "Agregar a inicio", y abrilo siempre desde ese ícono.</p>
+  <p class="pie">Así tus estrellas quedan guardadas ahí. Las que enciendas en esta pestaña no pasan solas al ícono.</p>
+  <div class="fila"><button data-cerrar>Seguir acá igual</button></div>
+</dialog>
+<script>
+/* ============ PARA PERSONALIZAR ============ */
+const DEMO = false;
+const NOMBRE = "Chiqui";            // su nombre o apodo
+const FIRMA  = "Chiqui";            // cómo firmás vos
+// Cada estrella aparece en una "fecha" (año-mes-día) o al llegar a cierta "cantidad" de días cerrados.
+// Se puede sumar foto: "fotos/archivo.jpg"
+const MIS_ESTRELLAS = [
+  { cantidad: 1,  titulo: "Tu primera estrella", texto: "Chiqui, este cielo es tuyo.\n\nTrabajás un montón, así que te hice un lugar para cuando terminás. Cada noche que cierres el día se enciende una estrella, y cada mes se va armando un dibujo. No te digo cuáles son, pero algunos los vas a reconocer.\n\nLas estrellas naranjas son mías. Van a ir apareciendo durante el año, cuando menos te lo esperes.\n\nFeliz año. Te amo." },
+  { cantidad: 10, titulo: "Diez noches", texto: "Diez días cerrados. Diez veces que el trabajo quedó para mañana y no se cayó el mundo.\n\nEstoy orgullosa de vos, Chiqui." },
+  { fecha: "2027-01-01", titulo: "Buen día, Chiqui", texto: "Por otro año siendo un equipo.\n\nPor las metas que ya cumplimos y las que vamos a cumplir. Por los viajes que nos faltan. Por los ñoquis de cada 29.\n\nFeliz 2027. Te elijo otra vez." },
+  { fecha: "2027-02-09", titulo: "Dos años de Zacarías", firma: "Zacarías", texto: "Papá, digo... miau:\n\nHoy es mi aniversario de encontrar esta casa. Mejor dicho, cárcel, en la que solo me dan mimos y comida.\n\nNunca me entienden, pero al menos vos conocés cada maullido y me malcriás, digo, me defendés de mis hermanos.\n\nSos el mejor humano que pude elegir.\n\nPosdata: el plato está medio vacío." },
+  { fecha: "2027-03-15", titulo: "Búzios", texto: "El 15 de marzo de 2026 fueron nuestras primeras vacaciones solos, en Búzios." },
+  { fecha: "2027-05-29", titulo: "Té de avellanas y ñoquis", texto: "Creo que nuestra historia empezó como de película. Quizás no hubo un amor a primera vista, pero no creo que nos hayamos separado desde la primera vez que nos vimos.\n\nSiempre que lo hablamos decimos que parecía el destino. Quizás lo fue, pero el amor lo construimos.\n\nLos 29 son de ñoquis, porque cada día, cada mes, cada año nos elegimos." },
+  { fecha: "2027-05-30", titulo: "El primer beso", texto: "La verdad es que nuestro primer beso no lo recuerdo mucho.\n\nDesde que nos conocimos todo se sintió natural, así que si vos te acordás, contámelo esta noche.\n\nY si no, lo repetimos." },
+  { fecha: "2027-09-01", titulo: "De vecinos a esto", texto: "Nos conocimos en mayo y en septiembre ya vivíamos juntos. Dicho así, suena a locura.\n\nTres años después, mi lugar preferido sigue siendo nuestra casa y vos sos mi hogar." },
+  { fecha: "2027-11-02", medianoche: true, titulo: "Feliz cumple, Chiqui", texto: "Te amo te amo te amo." },
+  { fecha: "2027-11-04", titulo: "Tu primer te quiero (creo)", texto: "Hace tres años me dijiste te quiero por primera vez. Creo.\n\nYo en tu cumple te dije te amo tres veces. Voy ganando." },
+  { fecha: "2027-11-12", titulo: "Por fin soy Wanda", firma: "Mikasita, la oficial", texto: "Hola, mi amor. Soy Mikasita, tu señora.\n\nHoy es mi aniversario de llegada a esta familia. Vine por la comida. Me quedé por vos.\n\nQuiero aclarar que yo no me metí en ninguna pareja. Yo estaba durmiendo en el medio de la cama y la pareja se me metió a mí.\n\nA mamá la amo, me dio todo: casa, comida y marido.\n\nPero cuando ella se va a bañar y quedamos solos en el sillón, me acomodo la papada, miro a cámara y pienso: por fin soy Wanda.\n\nDespués mamá vuelve, me corre, y soy la China otra vez.\n\nSi pregunta, somos amigos.\n\nPosdata: borrá este mensaje. Mentira, hacé captura." },
+  { fecha: "2027-11-22", titulo: "¿Qué día es hoy?", texto: "Espero que te acuerdes." },
+  { fecha: "2027-12-03", titulo: "Soy Levi, el del agua", firma: "El gordo Levi", texto: "Eh... hola. Soy Levi.\n\nMe pidió mamá que te escriba. Yo por mamá hago cualquier cosa.\n\nHoy es mi aniversario en la familia. A vos te quiero. A mamá la amo. Son cosas distintas, no te ofendas.\n\nSobre lo del agua: sí, meto las patas. Alguien tiene que fijarse si está mojada. Hasta ahora, todos los días estuvo mojada. Yo sigo controlando.\n\nTambién escondí comida. No me acuerdo dónde. Si la encontrás, es mía.\n\nAhora algo en serio. Estuve mirando este cielo de cerca. Es el más lindo de todos, porque tiene pájaros pero no se mueven. Lo hizo mamá para vos.\n\nIgual sigo vigilando.\n\nPosdata: ¿las estrellas se comen?" },
+  { fecha: "2027-12-24", titulo: "Feliz Nochebuena, Chiqui", texto: "No me puedo ni imaginar en qué gastamos plata este año, pero espero que lo estemos disfrutando." },
+  { fecha: "2027-12-29", titulo: "Mar Azul", texto: "El 29 de diciembre de 2025 fueron nuestras primeras vacaciones con amigos, en Mar Azul." },
+  // Ñoquis de los 29 (mayo y diciembre ya tienen su propio mensaje ese día)
+  { fecha: "2027-01-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29. Ñoquis. Te sigo eligiendo." },
+  { fecha: "2027-02-28", chica: true, titulo: "Ñoquis del 28", texto: "Febrero no tiene 29. Ñoquis igual. Te elijo igual." },
+  { fecha: "2027-03-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29. Ñoquis. Hoy también te elijo." },
+  { fecha: "2027-04-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29. Ñoquis. Falta un mes para el nuestro." },
+  { fecha: "2027-06-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29. Ñoquis. Tres años y un mes eligiéndote." },
+  { fecha: "2027-07-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29 y hace frío. Ñoquis con mucha salsa. Te elijo en invierno también." },
+  { fecha: "2027-08-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29. Ñoquis. Cocinás vos. Te elijo igual." },
+  { fecha: "2027-09-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29. Ñoquis en casa. En nuestra casa." },
+  { fecha: "2027-10-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29. Ñoquis. Te elijo un poquito más que el mes pasado." },
+  { fecha: "2027-11-29", chica: true, titulo: "Ñoquis del 29", texto: "Hoy es 29 y es lunes. Ñoquis. Hasta los lunes te elijo." },
+  { fecha: "2027-12-31", titulo: "Un año entero", texto: "Mirá para atrás un segundo. Cada estrella de este cielo es un día en el que paraste y encontraste algo bueno, o soltaste algo que pesaba.\n\nLas naranjas las puse yo hace un año, sin saber cómo iba a ser este. Lo único que sabía era que lo quería pasar con vos.\n\nUn día te dije que el amor lo construimos. Este cielo también: un poquito cada noche.\n\nPor otro año siendo un equipo. Te elijo otra vez." }
+];
+/* =========================================== */
+const $=id=>document.getElementById(id), CLAVE=DEMO?"cielo-demo-2":"cielo-v1";
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const deIso=s=>{const[a,m,d]=s.split("-").map(Number);return new Date(a,m-1,d)};
+// El día termina a las 5 AM: cerrar a la 1 de la mañana cuenta para el día anterior.
+function hoy(){if(DEMO)return"2027-12-31";const d=new Date();d.setHours(d.getHours()-5);return iso(d)}
+const largo=s=>{const d=deIso(s);return d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear()};
+const esIphone=/iPhone|iPad|iPod/.test(navigator.userAgent);
+let datos={dias:{},vistas:[]};
+function valido(x){return x&&typeof x.dias==="object"&&x.dias&&!Array.isArray(x.dias)&&Array.isArray(x.vistas)&&Object.entries(x.dias).every(([k,v])=>/^\d{4}-\d\d-\d\d$/.test(k)&&v&&typeof v.bueno==="string"&&typeof v.soltar==="string")}
+try{const g=JSON.parse(localStorage.getItem(CLAVE));if(valido(g))datos=g}catch(e){}
+if(DEMO&&!Object.keys(datos.dias).length){
+  const t=["Almuerzo al sol.","Terminé temprano.","Me reí mucho hoy.","Caminé hasta casa.","Cenamos rico.","Buena charla."];
+  for(let d=new Date(2027,0,1),i=0;iso(d)<"2027-12-31";d.setDate(d.getDate()+1),i++)
+    if(i%29!==17)datos.dias[iso(d)]={bueno:"(Ejemplo) "+t[i%6],soltar:iso(d)==="2027-12-30"?"(Ejemplo) Responder ese mail.":""};
+}
+function persistir(){try{localStorage.setItem(CLAVE,JSON.stringify(datos));return true}catch(e){return false}}
+/* Constelaciones reales, orientadas como se veían desde Ezeiza (marzo desde Búzios, diciembre desde Mar Azul). Febrero, el Gato, es un dibujo propio. e: estrellas [x,y,magnitud]; g: líneas; t: texto al revelarse */
+const CONST=[{"w":0.6895,"h":1.0,"e":[[0.6895,0.6741,0.5],[0.0522,0.181,0.1],[0.3699,0.7359,1.6],[0.3441,0.4408,2.2],[0.3745,0.3888,1.7],[0.4097,0.3424,1.8],[0.3679,0.0,2.1],[0.5221,0.8468,3.4],[0.0224,0.8887,3.2],[0.0593,0.9648,4.4],[0.1208,1.0,4.7],[0.0157,0.8289,3.7],[0.0,0.6886,3.7]],"g":[[[1,3],[3,4],[4,5],[5,6],[6,1],[3,2],[2,7],[7,0],[0,5],[2,8],[8,9],[9,10],[8,11],[11,12]]],"t":"Orión. Estaba en el cielo de Ezeiza cuando empezó 2025, en nuestro primer Año Nuevo juntos."},{"w":0.8,"h":1,"e":[[0.0421,0.0,2.2],[0.1263,0.1158,3.8],[0.2526,0.1158,3.8],[0.3368,0.0,2.2],[0.3684,0.2316,3.5],[0.2842,0.3579,3.5],[0.4421,0.5579,3],[0.5053,0.8211,3],[0.4421,1.0,2.4],[0.0,1.0,2.4],[0.0421,0.6632,3.6],[0.0842,0.3579,3.5],[0.0105,0.2316,3.5],[0.6737,0.9789,3.4],[0.7789,0.8,3],[0.7158,0.6316,3.4],[0.8,0.5263,1.6]],"g":[[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,0],[8,13],[13,14],[14,15],[15,16]]],"t":"El Gato. Una constelación de 1799 que ya casi nadie recuerda. Vuelve al cielo por Zacarías, que llegó el 9 de febrero de 2025."},{"w":1.0,"h":0.8786,"e":[[0.981,0.5804,1.6],[1.0,0.3594,1.1],[0.8838,0.3544,4.1],[0.8051,0.4445,3.8],[0.725,0.6247,4.4],[0.6523,0.8786,3.6],[0.3431,0.5604,3.0],[0.076,0.5815,2.9],[0.0,0.6339,3.3],[0.0701,0.4492,4.1],[0.6154,0.2227,3.5],[0.4223,0.252,4.0],[0.0542,0.2362,1.9],[0.914,0.2024,3.6],[0.4665,0.0,3.6],[0.0393,0.0419,3.4]],"g":[[[0,4],[4,5],[4,6],[6,7],[7,8],[6,9],[4,3],[3,2],[2,1],[2,13],[2,10],[10,11],[11,12],[10,14],[14,15]]],"t":"Géminis, los inseparables. Estaba en el cielo de Búzios el 15 de marzo de 2026, en nuestras primeras vacaciones solos."},{"w":1.0,"h":0.845,"e":[[0.0,0.0818,1.6],[1.0,0.845,0.8],[0.5554,0.0,2.8],[0.1156,0.7768,1.3]],"g":[[[0,1],[2,3]]],"t":"La Cruz del Sur. Se ve en las noches de abril desde Ezeiza."},{"w":1.0,"h":0.4911,"e":[[0.0,0.419,3.0],[0.0611,0.4911,3.9],[0.2418,0.3893,3.4],[0.2626,0.2655,2.0],[0.1545,0.165,3.5],[0.1541,0.0,1.4],[0.7055,0.1129,3.3],[1.0,0.0989,2.1],[0.6983,0.2884,2.6]],"g":[[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,3],[8,6]]],"t":"Leo. Estaba en el cielo de Ezeiza el 29 de mayo de 2024, cuando nos conocimos, y también el 30, el día del primer beso."},{"w":1.0,"h":0.5146,"e":[[0.0,0.3549,3.6],[0.1628,0.279,3.9],[0.2846,0.2472,2.7],[0.3765,0.3478,3.4],[0.4343,0.5146,2.8],[0.434,0.1368,4.4],[0.5046,0.0,1.0],[0.5858,0.2319,3.4],[0.7434,0.2623,4.3],[1.0,0.2409,3.7],[0.804,0.0811,4.1],[0.9596,0.0682,3.9]],"g":[[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[3,7],[7,6],[7,8],[8,9],[6,10],[10,11]]],"t":"Virgo. Se ve en las noches de junio desde Ezeiza."},{"w":0.8978,"h":1.0,"e":[[0.0,0.4315,-0.3],[0.0846,0.5521,0.6],[0.3374,0.5626,2.3],[0.4952,0.4097,2.5],[0.5595,0.8157,2.2],[0.5211,1.0,2.6],[0.6551,0.3794,3.0],[0.5388,0.1239,2.3],[0.7956,0.1976,2.1],[0.8978,0.4885,2.7],[0.4615,0.0,3.1]],"g":[[[0,2],[1,2],[2,4],[4,5],[2,3],[3,6],[6,9],[6,8],[3,7],[7,10]]],"t":"El Centauro. Se ve en las noches de julio desde Ezeiza."},{"w":1.0,"h":0.8855,"e":[[0.0,0.8855,4.0],[0.0779,0.8466,3.0],[0.5692,0.8249,2.7],[0.6419,0.7614,0.8],[0.7251,0.666,3.7],[1.0,0.3935,3.2],[0.7637,0.4142,3.9],[0.4343,0.4221,3.4],[0.3184,0.0,3.4]],"g":[[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,1],[7,3],[7,8]]],"t":"El Águila. Se ve en las noches de agosto desde Ezeiza."},{"w":0.9525,"h":1.0,"e":[[0.0,0.0,3.0],[0.1173,0.1837,4.5],[0.2206,0.3209,4.8],[0.3457,0.5048,4.0],[0.6059,0.2858,1.7],[0.5612,0.6776,2.1],[0.8568,0.7529,3.5],[0.9525,0.8814,4.1],[0.4509,1.0,3.9],[0.3333,0.9621,4.3]],"g":[[[0,1],[1,2],[2,3],[3,4],[3,5],[5,6],[6,7],[5,8],[8,9]]],"t":"La Grulla. Estaba en lo alto del cielo el 1 de septiembre de 2024, el día que nos mudamos juntos."},{"w":1.0,"h":0.7404,"e":[[0.913,0.6632,2.1],[1.0,0.2806,2.8],[0.5437,0.2458,2.5],[0.5257,0.5966,2.4],[0.39,0.1237,3.4],[0.1741,0.0,3.5],[0.0,0.1118,2.4],[0.4007,0.6528,2.9],[0.2104,0.7404,4.3],[0.4437,0.4997,3.5],[0.4223,0.4714,4.0],[0.1788,0.5269,3.8],[0.0411,0.5466,4.1]],"g":[[[0,1],[1,2],[2,3],[3,0],[2,4],[4,5],[5,6],[3,7],[7,8],[3,9],[9,10],[10,11],[11,12]]],"t":"Pegaso. Se ve en las noches de octubre desde Ezeiza."},{"w":0.5636,"h":1.0,"e":[[0.3398,1.0,2.6],[0.2651,0.9866,2.3],[0.1887,0.9453,2.9],[0.2665,0.8487,2.9],[0.2722,0.7996,1.0],[0.2523,0.7476,2.8],[0.1607,0.6119,2.3],[0.0852,0.5614,3.0],[0.0,0.5005,3.6],[0.0167,0.4215,3.3],[0.0668,0.3227,1.9],[0.1479,0.3047,3.0],[0.1642,0.3361,2.4],[0.1914,0.3923,1.6],[0.3973,0.2978,3.0],[0.4345,0.2267,2.7],[0.5475,0.2207,2.8],[0.5352,0.1173,3.2],[0.5636,0.0699,2.0],[0.5434,0.0,3.3],[0.4854,0.0127,2.6],[0.3334,0.1807,1.8]],"g":[[[0,1],[1,2],[1,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13]],[[14,15],[15,16],[16,17],[17,18],[18,19],[19,20],[20,21],[21,14],[15,21],[15,17],[17,20]]],"t":"Escorpio y Sagitario. Vos y yo, vecinos en el cielo desde siempre."},{"w":1.0,"h":0.8383,"e":[[0.0,0.0,3.6],[0.2861,0.1588,3.5],[0.4256,0.2899,3.7],[0.5502,0.3431,0.9],[1.0,0.6138,3.0],[0.4396,0.3584,3.8],[0.4751,0.4216,3.5],[0.8421,0.8383,1.7]],"g":[[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[6,7]]],"t":"Tauro. Estaba en el cielo en nuestra primera Navidad, en Ezeiza, y un año después en Mar Azul, en las primeras vacaciones con amigos."}];
+function azar(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+// Reparte los días: primero las estrellas reales, el resto a lo largo de las líneas.
+// Puntos de la curva entre el primer y el último día encendido de un tramo
+function curva(l,vale){const f=l.f.filter((_,i)=>vale(l[i]));if(f.length<2)return null;
+  const a=f[0],b=f.at(-1),n=Math.max(4,Math.ceil((b-a)*16));return Array.from({length:n+1},(_,i)=>l.en(a+(b-a)*i/n))}
+function figura(a,m){
+  const c=CONST[m],n=new Date(a,m+1,0).getDate(),dias=[],cad=[];
+  c.g.forEach((ar,gi)=>{
+    const cupo=c.g.length===1?n:gi?n-Math.floor(n/2):Math.floor(n/2),reales=new Set(ar.flat()).size,medio=ar.map(()=>0);
+    const lar=ar.map(([p,q])=>Math.hypot(c.e[p][0]-c.e[q][0],c.e[p][1]-c.e[q][1]));
+    for(let k=reales;k<cupo;k++){let b=0;lar.forEach((l,i)=>{if(l/(medio[i]+1)>lar[b]/(medio[b]+1))b=i});medio[b]++}
+    const hondo=azar(m*271+gi*37+9),idx={},real=s=>{if(!(s in idx)){idx[s]=dias.length;dias.push([c.e[s][0],c.e[s][1],c.e[s][2],s,(hondo()-.5)*(m===1?.25:.48)])}return idx[s]};
+    ar.forEach(([p,q],i)=>{const l=[real(p)],fin=real(q),zp=dias[l[0]][4],zq=dias[fin][4],a=c.e[p],b=c.e[q],d=lar[i]||1;
+      const lado=m===1&&!gi?1:(hondo()<.5?-1:1),arco=lado*Math.min(d*(.07+hondo()*.05),.06);
+      l.en=f=>{const o=arco*Math.sin(Math.PI*f);return[a[0]+f*(b[0]-a[0])+o*(b[1]-a[1])/d,a[1]+f*(b[1]-a[1])-o*(b[0]-a[0])/d,zp+f*(zq-zp)+o]};
+      l.f=[0];
+      for(let k=1;k<=medio[i];k++){const f=k/(medio[i]+1),[x,y,z]=l.en(f);l.push(dias.length);l.f.push(f);dias.push([x,y,null,null,z])}
+      l.push(fin);l.f.push(1);cad.push(l)})});
+  return{dias,cad,w:c.w,h:c.h}}
+const hechos=(a,m)=>Object.keys(datos.dias).filter(k=>k.startsWith(clave(a,m,1).slice(0,7))).length;
+const revelada=(a,m)=>hechos(a,m)>0&&(clave(a,m,1).slice(0,7)<hoy().slice(0,7)||hechos(a,m)===new Date(a,m+1,0).getDate());
+const clave=(a,m,d)=>a+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+function abiertas(){const ord=Object.keys(datos.dias).sort(),h=hoy();
+  return MIS_ESTRELLAS.map((e,i)=>({...e,id:i,dia:e.fecha||ord[e.cantidad-1]})).filter(e=>e.dia&&(e.dia<=h||e.medianoche&&!DEMO&&e.dia<=iso(new Date())))}
+const h0=deIso(hoy());let A=h0.getFullYear(),M=h0.getMonth(),enAnio=false,recien=null,editando=null;
+const NS="http://www.w3.org/2000/svg";
+function el(t,at,p){const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);if(p)p.appendChild(e);return e}
+/* Estrellas fugaces: todo el 2 de noviembre, desde la medianoche */
+const CUMPLE="11-02",esCumple=()=>DEMO?M===10&&!enAnio:hoy().endsWith(CUMPLE)||iso(new Date()).endsWith(CUMPLE);
+let fugaces=[],cuadroF=0,relojF=0;
+function lanzar(espera=0){
+  if(quieto.matches)return;const W=innerWidth,H=innerHeight,izq=Math.random()<.5,an=(18+Math.random()*24)*Math.PI/180;
+  fugaces.push({t0:performance.now()+espera,dur:750+Math.random()*550,x:izq?W*(-.05+Math.random()*.4):W*(1.05-Math.random()*.4),y:H*(.06+Math.random()*.3),
+    dx:(izq?1:-1)*Math.cos(an),dy:Math.sin(an),largo:Math.max(W*.75,320)*(.8+Math.random()*.4),g:.9+Math.random()*.7});
+  if(!cuadroF)cuadroF=requestAnimationFrame(volar)}
+function volar(n){
+  const c=$("fugaz"),k=Math.min(devicePixelRatio||1,3),W=innerWidth,H=innerHeight,x=c.getContext("2d");
+  if(c.width!==Math.round(W*k)||c.height!==Math.round(H*k)){c.width=Math.round(W*k);c.height=Math.round(H*k)}
+  x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);fugaces=fugaces.filter(f=>n<f.t0+f.dur);
+  fugaces.forEach(f=>{const u=(n-f.t0)/f.dur;if(u<0)return;
+    const luz=Math.min(1,u/.15)*Math.min(1,(1-u)/.45),d=f.largo*(1-Math.pow(1-u,1.6)),cola=Math.min(d,f.largo*.38*(1-u*.35)),hx=f.x+f.dx*d,hy=f.y+f.dy*d,tx=hx-f.dx*cola,ty=hy-f.dy*cola;
+    const g=x.createLinearGradient(tx,ty,hx,hy);g.addColorStop(0,"rgba(170,200,255,0)");g.addColorStop(.6,`rgba(190,212,255,${.22*luz})`);g.addColorStop(1,`rgba(255,255,255,${.95*luz})`);
+    x.fillStyle=g;x.beginPath();x.moveTo(tx,ty);x.lineTo(hx-f.dy*f.g,hy+f.dx*f.g);x.arc(hx,hy,f.g,0,7);x.lineTo(hx+f.dy*f.g,hy-f.dx*f.g);x.closePath();x.fill();
+    const b=x.createRadialGradient(hx,hy,0,hx,hy,9);b.addColorStop(0,`rgba(255,255,255,${.7*luz})`);b.addColorStop(.3,`rgba(200,220,255,${.22*luz})`);b.addColorStop(1,"rgba(200,220,255,0)");x.fillStyle=b;x.fillRect(hx-9,hy-9,18,18)});
+  cuadroF=fugaces.length?requestAnimationFrame(volar):0}
+function vigilarFugaces(){
+  if(!esCumple()){clearTimeout(relojF);relojF=0;return}
+  if(relojF)return;const otra=()=>{if(!esCumple()){relojF=0;return}if(!document.hidden&&!document.querySelector("dialog[open]"))lanzar();relojF=setTimeout(otra,4500+Math.random()*5000)};relojF=setTimeout(otra,900)}
+/* Giro en 3D: de frente la figura es exacta; al girar se nota la distancia de cada estrella */
+let nodos=[],trazos=[],giro={y:0,x:0},vel={y:0,x:0},cuadro=0,escena={W:1,H:1,L:1},mesVisto="";
+const quieto=matchMedia("(prefers-reduced-motion:reduce)");
+function proyectar(){
+  const {W,H,L}=escena,f=2.3*L,cy=Math.cos(giro.y),sy=Math.sin(giro.y),cx=Math.cos(giro.x),sx=Math.sin(giro.x);
+  const p=(x,y,z)=>{z*=L;const q=(f-z)/f,X=(x-W/2)*q,Y=(y-H/2)*q,a=X*cy+z*sy,b=z*cy-X*sy,d=Y*cx-b*sx,e=Y*sx+b*cx,k=f/Math.max(f*.25,f-e);return[W/2+a*k,H/2+d*k,k*q]};
+  nodos.forEach(n=>{const[a,b,k]=p(n.x,n.y,n.z);n.g.setAttribute("transform",`translate(${a.toFixed(2)} ${b.toFixed(2)}) scale(${k.toFixed(3)})`)});
+  trazos.forEach(t=>t.e.setAttribute("points",t.p.map(q=>{const[a,b]=p(...q);return a.toFixed(1)+","+b.toFixed(1)}).join(" ")));
+  $("fondo").style.transform=`translate(${(sy*9).toFixed(2)}%,${(sx*9).toFixed(2)}%)`;
+  const torcido=Math.abs(giro.y)+Math.abs(giro.x)>.06;$("centrar").hidden=enAnio||!torcido;if(torcido)$("pista").hidden=true}
+function girar(dy,dx){giro.y=(giro.y+dy)%(Math.PI*2);giro.x=Math.max(-1,Math.min(1,giro.x+dx));proyectar()}
+function parar(){cancelAnimationFrame(cuadro);cuadro=0}
+function inercia(){parar();if(quieto.matches)return;const m=Math.hypot(vel.y,vel.x);if(m>.0022){vel.y*=.0022/m;vel.x*=.0022/m}let t=performance.now();
+  const paso=n=>{const d=Math.min(40,n-t);t=n;const k=Math.pow(.996,d);vel.y*=k;vel.x*=k;girar(vel.y*d,vel.x*d);
+    if(Math.hypot(vel.y,vel.x)>.00004)cuadro=requestAnimationFrame(paso)};cuadro=requestAnimationFrame(paso)}
+function alFrente(){parar();giro.y=Math.atan2(Math.sin(giro.y),Math.cos(giro.y));
+  if(quieto.matches){giro={y:0,x:0};proyectar();return}
+  const g0={...giro};let t0=0;const paso=n=>{t0=t0||n;const u=Math.min(1,(n-t0)/700),k=Math.pow(1-u,3);giro={y:g0.y*k,x:g0.x*k};proyectar();if(u<1)cuadro=requestAnimationFrame(paso)};cuadro=requestAnimationFrame(paso)}
+function estrella(svg,x,y,r,color,cls,nombre,accion,toque,z=0){
+  const g=el("g",{class:"est "+cls,role:"button",tabindex:0,"aria-label":nombre},svg);
+  el("circle",{class:"toque",cx:0,cy:0,r:toque},g);
+  if(cls.includes("hoy"))el("circle",{class:"aro",cx:0,cy:0,r:9,fill:"none",stroke:color,"stroke-width":1.5},g);
+  const l=el("g",{class:"luz"},g),t=el("g",r>1.5?{class:"tit",style:"--t:"+(2.2+(x*7+y*3)%3.6).toFixed(2)+"s"}:{},l);
+  if(r>1.5)el("circle",{cx:0,cy:0,r:r*4.4,fill:"url(#b"+color.slice(1)+")"},t);
+  el("circle",{cx:0,cy:0,r:r*.62,fill:color==="#ffb27d"?"#ffd9bd":r>2?"#fff":color},t);
+  nodos.push({g,x,y,z});
+  g.onclick=accion;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();accion()}}}
+// Color real de las estrellas más conocidas de cada mes (índice de estrella: tono)
+const CALIDA="#ffd3ad",AZUL="#bcd3ff",BLANCA="#e6eefc",TONOS=[{0:CALIDA,1:AZUL,2:AZUL},{},{1:CALIDA},{0:CALIDA,1:AZUL,3:AZUL},{5:AZUL,3:CALIDA},{6:AZUL,4:CALIDA},{0:CALIDA,1:AZUL},{2:CALIDA},{4:AZUL,5:CALIDA},{3:CALIDA,6:CALIDA},{4:CALIDA,13:AZUL,10:CALIDA},{3:CALIDA,7:AZUL}];
+["#ffb27d",CALIDA,AZUL,BLANCA].forEach(c=>{const g=el("radialGradient",{id:"b"+c.slice(1)},$("brillos"));
+  [[0,.95],[.12,.6],[.28,.2],[.55,.06],[1,0]].forEach(([o,a])=>el("stop",{offset:o,"stop-color":c,"stop-opacity":a},g))});
+const VIA=[.4,.3,.35,1,.1,.1,.9,.85,.15,.15,1,.35]; // cuánto se nota la Vía Láctea cada mes
+function pintarFondo(){
+  const c=$("fondo"),W=innerWidth*1.24,H=innerHeight*1.24,k=Math.min(devicePixelRatio||1,3),x=c.getContext("2d"),r=azar(A*7+M*31+5),v=VIA[M];
+  c.width=W*k;c.height=H*k;x.scale(k,k);
+  const g=x.createLinearGradient(0,0,0,H);[[0,"#04070d"],[.45,"#07101d"],[.8,"#0e1b2e"],[1,"#1d2a3d"]].forEach(p=>g.addColorStop(...p));
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const gauss=()=>(r()+r()+r()+r()-2)/1.15,D=Math.hypot(W,H),an=(M%2?1:-1)*(.95+r()*.3),ux=Math.cos(an),uy=Math.sin(an),cx=W*(.4+r()*.2),cy=H*.42,an2=Math.min(W,H)*.2;
+  const banda=(t,d)=>{const o=Math.sin(t/D*5+M)*an2*.35;return[cx+ux*t-uy*(d+o),cy+uy*t+ux*(d+o)]};
+  const mancha=(px,py,R,col,a)=>{const m=x.createRadialGradient(px,py,0,px,py,R);m.addColorStop(0,`rgba(${col},${a})`);m.addColorStop(1,`rgba(${col},0)`);x.fillStyle=m;x.fillRect(px-R,py-R,2*R,2*R)};
+  for(let i=0;i<150;i++){const p=banda((r()-.5)*D*1.2,gauss()*an2*.6),R=an2*(.35+r()*.75);mancha(...p,R,r()<.35?"190,170,165":"140,160,200",.028*v)}
+  for(let i=0;i<60;i++){const p=banda((r()-.5)*D*1.1,gauss()*an2*.22),R=an2*(.12+r()*.3);mancha(...p,R,"5,9,17",.17*v)}
+  const punto=(px,py,m,a)=>{const h=r(),ext=1-.55*Math.max(0,(py/H-.7)/.3); // cerca del horizonte se apagan
+    x.globalAlpha=Math.min(1,a*ext);x.fillStyle=h<.16?"#ffd9b8":h<.42?"#bcd2ff":"#eef3fc";x.beginPath();x.arc(px,py,m,0,7);x.fill()};
+  const n=W*H/300;
+  for(let i=0;i<n*(1+v);i++){const p=i<n?[r()*W,r()*H]:banda((r()-.5)*D*1.2,gauss()*an2*.8),b=Math.pow(r(),5);punto(...p,.28+b*.75,.12+r()*.3+b*.45)}
+  x.globalAlpha=1}
+function pintarMes(){
+  const s=$("cielo");s.replaceChildren();nodos=[];trazos=[];if(mesVisto!==A+"-"+M){parar();giro={y:0,x:0};mesVisto=A+"-"+M}const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const F=figura(A,M),L=Math.min((W-56)/F.w,(H-56)/F.h,600),x0=(W-F.w*L)/2,y0=(H-F.h*L)/2,base=F.dias.map(p=>[x0+p[0]*L,y0+p[1]*L]),z=azar(M*53+11),pts=base.map((p,i)=>F.dias[i][2]===null?[p[0]+(z()-.5)*9,p[1]+(z()-.5)*9]:p);
+  escena={W,H,L};const linea=(l,vale,at)=>{const c=curva(l,vale);if(c)trazos.push({e:el("polyline",{class:"linea",...at},s),p:c.map(p=>[x0+p[0]*L,y0+p[1]*L,p[2]])})};
+  const h=hoy(),si=i=>datos.dias[clave(A,M,i+1)];
+  if(revelada(A,M))F.cad.forEach(c=>linea(c,()=>true,{style:"stroke-opacity:.12"}));
+  F.cad.forEach(c=>linea(c,si,{}));
+  pts.forEach((p,i)=>{const k=clave(A,M,i+1);if(k>h)return;const es=k===h,mg=F.dias[i][2];
+    const cerca=Math.min(...pts.map((q,j)=>j===i?99:Math.hypot(p[0]-q[0],p[1]-q[1]))),tq=Math.max(7,Math.min(16,cerca*.6));
+    if(si(i))estrella(s,...p,mg===null?1.6+(i*37%10)/14:Math.max(2.7,5.2-mg*.65),TONOS[M][F.dias[i][3]]||BLANCA,k===recien?"nueva":"",largo(k)+", encendida",()=>leerDia(k),tq,F.dias[i][4]);
+    else estrella(s,...p,es?2:1.4,es?BLANCA:"#7f97b2",es?"hoy":"",largo(k)+", sin encender",()=>escribir(k),tq,F.dias[i][4])});
+  const usados=pts.slice();
+  abiertas().filter(e=>e.dia.startsWith(clave(A,M,1).slice(0,7))).forEach(e=>{
+    const q=azar(e.id*811+M*17+3);let mejor=null,dm=-1;
+    for(let i=0;i<90;i++){const c=[24+q()*(W-48),24+q()*(H-48)],d=Math.min(...usados.map(u=>Math.hypot(u[0]-c[0],u[1]-c[1])));
+      if(Math.min(d,60)>dm){dm=Math.min(d,60);mejor=c}}
+    usados.push(mejor);
+    estrella(s,...mejor,e.chica?3.2:5,"#ffb27d",datos.vistas.includes(e.id)?"":"sinver","Mensaje: "+e.titulo,()=>leerMia(e),22,(q()-.5)*.5)});
+  recien=null;$("pista").hidden=localStorage.getItem("cielo-giro")==="1"||pts.filter((p,i)=>si(i)).length<3;proyectar()}
+function pintarAnio(){
+  const c=$("anio");c.replaceChildren();const mias=abiertas();
+  MESES.forEach((n,m)=>{const b=document.createElement("button"),s=el("svg",{viewBox:"-8 -8 116 116","aria-hidden":"true"},b);
+    const F=figura(A,m),q=F.dias.map((p,i)=>[(p[0]+(1-F.w)/2)*100,(p[1]+(1-F.h)/2)*100,datos.dias[clave(A,m,i+1)],p[2]]),lit=q.filter(p=>p[2]);
+    const mini=(l,vale,at)=>{const c=curva(l,vale);if(c)el("polyline",{class:"linea",...at,points:c.map(p=>((p[0]+(1-F.w)/2)*100).toFixed(1)+","+((p[1]+(1-F.h)/2)*100).toFixed(1)).join(" ")},s)};
+    if(revelada(A,m))F.cad.forEach(c=>mini(c,()=>true,{style:"stroke-opacity:.12"}));
+    F.cad.forEach(c=>mini(c,i=>q[i][2],{}));
+    lit.forEach(p=>el("circle",{cx:p[0],cy:p[1],r:p[3]===null?.9:2.2,fill:"#eaf2fb"},s));
+    if(!lit.length)el("circle",{cx:50,cy:50,r:1.2,fill:"#7f97b2"},s);
+    if(mias.some(e=>e.dia.startsWith(clave(A,m,1).slice(0,7))))el("circle",{cx:94,cy:6,r:3.4,fill:"#ffb27d"},s);
+    b.append(n);b.onclick=()=>{M=m;enAnio=false;pintar()};c.appendChild(b)})}
+function pintar(){
+  const h=hoy(),pref=enAnio?A+"-":clave(A,M,1).slice(0,7),n=Object.keys(datos.dias).filter(k=>k.startsWith(pref)).length;
+  $("titulo").textContent=enAnio?A:MESES[M][0].toUpperCase()+MESES[M].slice(1)+" "+A;
+  $("cuenta").textContent=n===1?"1 estrella":n+" estrellas";
+  $("anio").hidden=!enAnio;$("cielo").style.display=enAnio?"none":"block";if(enAnio){parar();$("centrar").hidden=$("pista").hidden=true}
+  $("verAnio").textContent=enAnio?"Volver al mes":"Ver el año";
+  $("sig").disabled=enAnio?A>=+h.slice(0,4):clave(A,M,1).slice(0,7)>=h.slice(0,7);
+  $("ant").disabled=enAnio?A<=2026:A<=2026&&M<=11;
+  $("ant").setAttribute("aria-label",enAnio?"Año anterior":"Mes anterior");$("sig").setAttribute("aria-label",enAnio?"Año siguiente":"Mes siguiente");
+  const ay=deIso(h);ay.setDate(ay.getDate()-1);const p=datos.dias[iso(ay)],nueva=abiertas().find(e=>!datos.vistas.includes(e.id));
+  const enCurso=clave(A,M,1).slice(0,7)===h.slice(0,7);
+  $("nota").textContent=!enAnio&&revelada(A,M)?CONST[M].t:!enAnio&&!enCurso?"Este mes no tiene estrellas todavía.":(nueva?"Hay una estrella distinta en "+MESES[deIso(nueva.dia).getMonth()]+".\n":"")+(
+    datos.dias[h]?"El día está cerrado. Lo demás puede esperar.":
+    p&&p.soltar?"Ayer dejaste acá: "+p.soltar:NOMBRE?"Hola, "+NOMBRE+". ¿Cerramos el día?":"¿Cerramos el día?");
+  if(!DEMO&&esCumple())$("nota").textContent=(nueva?"Hay una estrella distinta para vos.\n":"")+"Feliz cumple, "+NOMBRE+". Pedí un deseo.";
+  vigilarFugaces();
+  $("cerrar").textContent=datos.dias[h]?"Ver el día de hoy":"Cerrar el día";
+  pintarFondo();enAnio?pintarAnio():pintarMes()}
+function escribir(k){editando=k;const d=datos.dias[k]||{bueno:"",soltar:""};
+  $("eTit").textContent=k===hoy()?"Cerrar el día":"Un día que quedó atrás";$("eFecha").textContent=largo(k);
+  $("bueno").value=d.bueno;$("soltar").value=d.soltar;$("error").textContent="";
+  $("guardar").textContent=datos.dias[k]?"Guardar cambios":"Encender estrella";$("escribir").showModal()}
+function parrafo(t,c){const p=document.createElement("p");p.className=c;p.textContent=t;$("lCuerpo").append(p)}
+function abrirLectura(){const d=$("leer");d.showModal();$("lTit").focus({preventScroll:true});d.scrollTop=0}
+function leerDia(k){const d=datos.dias[k];$("leer").classList.remove("mia");$("lTit").textContent=largo(k);$("lFecha").textContent="";$("lCuerpo").replaceChildren();
+  if(d.bueno){parrafo("Algo bueno","pie");parrafo(d.bueno,"texto")}
+  if(d.soltar){parrafo("Lo que soltaste","pie");parrafo(d.soltar,"texto")}
+  $("editar").hidden=false;$("editar").onclick=()=>{$("leer").close();escribir(k)};abrirLectura()}
+function leerMia(e){$("leer").classList.add("mia");$("lTit").textContent=e.titulo;$("lFecha").textContent=largo(e.dia);$("lCuerpo").replaceChildren();
+  if(e.foto){const i=document.createElement("img");i.src=e.foto;i.alt="";$("lCuerpo").append(i)}
+  parrafo(e.texto,"texto");if(e.firma||FIRMA)parrafo(e.firma||FIRMA,"pie");$("editar").hidden=true;
+  if(e.fecha&&e.fecha.endsWith(CUMPLE))$("leer").addEventListener("close",()=>{for(let i=0;i<9;i++)lanzar(250+i*330+Math.random()*250)},{once:true});
+  if(!datos.vistas.includes(e.id)){datos.vistas.push(e.id);persistir()}
+  abrirLectura();pintar()}
+$("guardar").onclick=()=>{const b=$("bueno").value.trim(),s=$("soltar").value.trim();
+  if(!b&&!s){$("error").textContent="Escribí aunque sea una palabra en alguno de los dos.";return}
+  const antes=datos.dias[editando];datos.dias[editando]={bueno:b,soltar:s};
+  if(!persistir()){if(antes)datos.dias[editando]=antes;else delete datos.dias[editando];$("error").textContent="No se pudo guardar en este dispositivo. Probá fuera del modo privado.";return}
+  if(!antes)recien=editando;const d=deIso(editando);A=d.getFullYear();M=d.getMonth();enAnio=false;$("escribir").close();pintar()};
+document.querySelectorAll("[data-cerrar]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+$("cerrar").onclick=()=>datos.dias[hoy()]?leerDia(hoy()):escribir(hoy());
+function mover(n){if(enAnio)A+=n;else{const d=new Date(A,M+n,1);A=d.getFullYear();M=d.getMonth()}pintar()}
+$("ant").onclick=()=>mover(-1);$("sig").onclick=()=>mover(1);
+$("verAnio").onclick=()=>{enAnio=!enAnio;pintar()};
+$("copia").onclick=async()=>{const n="mi-cielo-"+hoy()+".json",f=new File([JSON.stringify(datos)],n,{type:"application/json"});
+  if(esIphone&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$("traer").onclick=()=>$("archivo").click();
+$("archivo").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const x=JSON.parse(await f.text());if(!valido(x))throw 0;
+    datos={dias:{...x.dias,...datos.dias},vistas:[...new Set([...x.vistas,...datos.vistas])]};const ok=persistir();pintar();$("nota").textContent=ok?"Copia recuperada.":"La copia se abrió, pero no se pudo guardar."}
+  catch(_){$("nota").textContent="Ese archivo no es una copia de este cielo."}};
+{const s=$("cielo");let id=null,ux=0,uy=0,ut=0,rec=0,movio=false;
+  s.addEventListener("pointerdown",e=>{if(id!==null||e.button)return;parar();id=e.pointerId;ux=e.clientX;uy=e.clientY;ut=e.timeStamp;rec=0;movio=false;vel={y:0,x:0}});
+  s.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const dx=e.clientX-ux,dy=e.clientY-uy;
+    if(!movio){rec=Math.hypot(dx,dy);if(rec<7)return;movio=true;try{s.setPointerCapture(id)}catch(_){}s.classList.add("girando");try{localStorage.setItem("cielo-giro","1")}catch(_){}}
+    const dt=Math.max(1,e.timeStamp-ut),k=3.2/Math.min(s.clientWidth,600);ux=e.clientX;uy=e.clientY;ut=e.timeStamp;
+    vel={y:vel.y*.6+dx*k/dt*.4,x:vel.x*.6-dy*k/dt*.4};girar(dx*k,-dy*k)});
+  const fin=e=>{if(e.pointerId!==id)return;id=null;s.classList.remove("girando");if(movio&&e.type==="pointerup"&&e.timeStamp-ut<80)inercia()};
+  s.addEventListener("pointerup",fin);s.addEventListener("pointercancel",fin);
+  s.addEventListener("click",e=>{if(movio){e.stopPropagation();e.preventDefault();movio=false}},true);
+  s.addEventListener("keydown",e=>{const d={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(d){e.preventDefault();parar();girar(...d)}});
+  $("centrar").onclick=alFrente}
+addEventListener("resize",pintar);
+let dia=hoy();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&hoy()!==dia){dia=hoy();const d=deIso(dia);A=d.getFullYear();M=d.getMonth();pintar()}else if(!document.hidden)alDarLas12()});
+// Si la app queda abierta, a la medianoche se entera sola
+let fechaReal=iso(new Date());function alDarLas12(){const f=iso(new Date());if(f!==fechaReal&&!document.querySelector("dialog[open]")){fechaReal=f;pintar()}}
+setInterval(alDarLas12,20000);
+pintar();
+if(esIphone&&!navigator.standalone&&!DEMO&&!Object.keys(datos.dias).length)$("instalar").showModal();
+</script>
+</body>
+</html>
