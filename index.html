@@ -50,7 +50,10 @@ main{flex:1;min-height:0;position:relative}
 @keyframes latir{50%{transform:scale(1.5);opacity:.55}}
 #anio{position:absolute;inset:0;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:center;max-width:680px;margin:auto}
 #anio button{padding:4px;color:var(--suave);font-size:14px}
-#anio svg{width:100%;aspect-ratio:1;display:block}
+#anio button{font-family:var(--serif);font-size:16px;color:#cbd7e5}
+#anio .linea{stroke-width:.8;stroke-opacity:.3}
+#anio .late{transform-box:fill-box;transform-origin:center;animation:latir 2s ease-in-out infinite}
+#anio svg{overflow:visible;width:100%;aspect-ratio:1;display:block}
 footer{padding:0 18px max(16px,env(safe-area-inset-bottom));width:100%;max-width:520px;margin:auto;text-align:center}
 #nota{margin:0 0 12px;font:17px/1.45 var(--serif);min-height:25px;overflow-wrap:anywhere;max-height:100px;overflow:auto;white-space:pre-line}
 .principal{width:100%;background:#e3c591;color:#1c1508;font-weight:600;min-height:52px}
@@ -300,9 +303,14 @@ function pintarAnio(){
     const mini=(l,vale,at)=>{const c=curva(l,vale);if(c)el("polyline",{class:"linea",...at,points:c.map(p=>((p[0]+(1-F.w)/2)*100).toFixed(1)+","+((p[1]+(1-F.h)/2)*100).toFixed(1)).join(" ")},s)};
     if(revelada(A,m))F.cad.forEach(c=>mini(c,()=>true,{style:"stroke-opacity:.12"}));
     F.cad.forEach(c=>mini(c,i=>q[i][2],{}));
-    lit.forEach(p=>el("circle",{cx:p[0],cy:p[1],r:p[3]===null?.9:2.2,fill:"#eaf2fb"},s));
+    // Mismas estrellas que en el mes: tamaño y color reales, brillo y destello
+    const astro=(x,y,r,col,cls="")=>{const g=el("g",{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`},s),l=el("g",{class:cls},g),id=col.slice(1)+")";
+      if(r>1){const R=r*4.6,w=r*.15;el("circle",{r:r*3.4,fill:"url(#b"+id},l);el("path",{d:`M0 ${-R}L${w} ${-w}L${R} 0L${w} ${w}L0 ${R}L${-w} ${w}L${-R} 0L${-w} ${-w}Z`,fill:"url(#d"+id,transform:"rotate(24)"},l)}
+      el("circle",{r:r>1?r*.5:r,fill:col==="#ffb27d"?"#ffd9bd":r>1?"#fff":col},l)};
+    q.forEach((p,i)=>{if(p[2])astro(p[0],p[1],p[3]===null?.65:Math.max(1.5,2.7-p[3]*.32),TONOS[m][F.dias[i][3]]||BLANCA)});
     if(!lit.length)el("circle",{cx:50,cy:50,r:1.2,fill:"#7f97b2"},s);
-    if(mias.some(e=>e.dia.startsWith(clave(A,m,1).slice(0,7))))el("circle",{cx:94,cy:6,r:3.4,fill:"#ffb27d"},s);
+    const suyas=mias.filter(e=>e.dia.startsWith(clave(A,m,1).slice(0,7)));
+    if(suyas.length)astro(94,6,2.9,"#ffb27d",suyas.some(e=>!datos.vistas.includes(e.id))?"luz late":"");
     b.append(n);b.onclick=()=>{M=m;enAnio=false;pintar()};c.appendChild(b)})}
 function pintar(){
   const h=hoy(),pref=enAnio?A+"-":clave(A,M,1).slice(0,7),n=Object.keys(datos.dias).filter(k=>k.startsWith(pref)).length;
